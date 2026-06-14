@@ -1,6 +1,7 @@
 #include <iostream>
 #include <random>
 #include <cmath>
+#include <vector>
 
 using namespace std;
 
@@ -15,6 +16,23 @@ void NewtonM();
 void Iteration(float A[3][3], float B[3]);
 void JordanGauss(float A[3][3], float B[3]);
 void OutForJG(float A[3][3], float B[3]);
+void Rafson();
+
+vector <vector<float>> Yacob(float x1, float x2){
+    vector<vector<float>> W(2,vector<float>(2));
+    W[0][0] = cos(x1);
+    W[0][1] = 2;
+    W[1][0] = 1;
+    W[1][1] = -sin(x2-1);
+    return W;
+} 
+
+vector <float> Form(vector <float> X){
+    vector <float> f;
+    f.push_back(sin(X[0]) + 2 * X[1] - 2);
+    f.push_back(cos(X[1] - 1) + X[0] - 0.7);
+    return f;
+}
 
 int main(){
     // cout << "Sympson Method: ";
@@ -29,12 +47,13 @@ int main(){
     };
     float B[3] = {1, 2, 4};
     Iteration(A, B);
+    JordanGauss(A,B);
     // cout << "The Dichotomy method: ";
     // DichM();
     // cout << "The Newton method: ";
     NewtonM();
-
-    JordanGauss(A,B);
+    cout << "The Rafson method: " << endl; 
+    Rafson();
 }
 
 double F(double x){
@@ -222,3 +241,26 @@ void OutForJG(float A[3][3], float B[3]){
         cout << A[i][0] << "\t" << A[i][1] << "\t" << A[i][2] << "\t" << B[i] << endl;
     }
 }
+
+void Rafson(){
+    // f1(x) = sin(x+1)-y = 1.2
+    // f2(x) = 2x+cos(y) = 2
+    vector <float> X, Xlast;
+    float dX[2];
+    X.push_back(0);
+    X.push_back(1);;
+    do{
+        vector<vector<float>> W = Yacob(X[0], X[1]);
+        vector <float> F = Form(X);
+        Xlast = X;
+
+        dX[1] = (F[1] * W[0][0] + F[0] * W[1][0])/(W[0][0]*W[1][1] + W[0][1] * W[1][0]);
+        dX[0] = -1 * (W[1][1] * dX[1] + F[1])/W[1][0];
+        X[0] +=dX[0]; X[1] += dX[1];
+
+        cout << X[0] << " " << X[1] << endl;
+        //cout << Xlast[0] << " " << Xlast[1] << endl;
+    }while(fabs((X[0]-Xlast[0])/X[0]) > 0.01 || fabs((X[1]-Xlast[1])/X[1]) > 0.01 );
+    cout << "x = " << X[0] << " y = " << X[1] << endl;    
+}
+
